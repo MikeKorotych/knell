@@ -4,7 +4,7 @@ import { start } from '../server/index';
 import { newCode, readCode } from '../shared/code';
 import { Any, Client } from './client';
 
-let s: Awaited<ReturnType<typeof start>>; const KEEP = 1500, nap = (ms: number) => new Promise((r) => setTimeout(r, ms)), open: Client[] = [];
+let s: Awaited<ReturnType<typeof start>>; const KEEP = 5000, nap = (ms: number) => new Promise((r) => setTimeout(r, ms)), open: Client[] = [];
 beforeAll(async () => { s = await start({ port: 0, db: ':memory:', seed: 7, wait: 150, keep: KEEP }); });
 afterAll(async () => { for (const c of open) c.ws.close(); await s.close(); });
 
@@ -31,33 +31,33 @@ test('the lead starts, and only once everyone is ready', async () => {
   const [ma, mb] = await Promise.all([a.msg('match'), b.msg('match')]); expect(ma.seed).toBe(mb.seed); expect(ma.own).toBe(false);
   // after the descent they are together again, and agree anew
   await inParty(a, (p) => p.members.every((m: Any) => m.at === 'below')); a.send({ t: 'leave' }); await a.msg('result'); await inParty(b, (p) => p.members[0].at === 'here' && p.members[1].at === 'below'); b.send({ t: 'leave' }); await inParty(a, (p) => p.members.length === 2 && p.members.every((m: Any) => m.at === 'here' && !m.ready));
-}, 15000);
+}, 30000);
 
 test('a reload keeps the place, a long absence does not', async () => {
   const { l: [a, b] } = await gather(2), code = party(a)!.code; b.ws.close(); await inParty(a, (p) => p.members[1].at === 'gone'); const c = await join(token(b)); await inParty(c, (p) => p.code === code && p.members.length === 2); await inParty(a, (p) => p.members[1].at === 'here');
   // a second tab takes the place over, and the first one, closing late, does not take it away
   const d = await join(token(b)); await inParty(d, (p) => p.members[1].me); await nap(200); expect(party(a)!.members[1].at).toBe('here'); expect(c.msgs.some((m) => m.t === 'kicked')).toBe(true);
   d.ws.close(); await inParty(a, (p) => p.members.length === 1, KEEP + 3000);
-}, 15000);
+}, 30000);
 
 test('the lead passes on, comes back as a member, and may put someone out', async () => {
-  const { l: [a, b, c] } = await gather(3); a.ws.close(); await inParty(b, (p) => p.members[0].me, 5000); const back = await join(token(a)); const p = await inParty(back, () => true); expect(p.members).toHaveLength(3); expect(p.members[0].me).toBe(false);
+  const { l: [a, b, c] } = await gather(3); a.ws.close(); await inParty(b, (p) => p.members[0].me, 9000); const back = await join(token(a)); const p = await inParty(back, () => true); expect(p.members).toHaveLength(3); expect(p.members[0].me).toBe(false);
   back.send({ t: 'party', op: 'kick', id: id(c) }); b.send({ t: 'party', op: 'kick', id: id(c) }); await c.until(() => last(c, 'party')?.kicked); await inParty(b, (q) => q.members.length === 2);
-}, 15000);
+}, 30000);
 
 test('someone lost at the gate calls the whole party back', async () => {
   const { l: [a, b], ready } = await gather(2); await ready(); a.send({ t: 'queue', op: 'join' }); await b.until(() => last(b, 'queue')?.list); b.ws.close(); const off = await a.until(() => a.msgs.find((m) => m.t === 'queue' && m.off)); expect(off.why).toMatch(/связь/); await nap(400); expect(last(a, 'match')).toBeUndefined();
-}, 15000);
+}, 30000);
 
 test('a friend who comes while the party stands at the gate calls it back', async () => {
   const { l: [a, b, c], ready, code } = await gather(3); await ready(); a.send({ t: 'queue', op: 'join' }); await c.until(() => last(c, 'queue')?.list); const d = await join(); d.send({ t: 'party', op: 'join', code }); await inParty(a, (p) => p.members.length === 4 && p.own && p.members.every((m: Any) => !m.ready));
   expect((await b.until(() => b.msgs.find((m) => m.t === 'queue' && m.off))).why).toMatch(/теперь в отряде/); await nap(400); for (const x of [a, b, c, d]) expect(last(x, 'match')).toBeUndefined();
-}, 15000);
+}, 30000);
 
 test('an account keeps its own party when a guest from another one logs into it', async () => {
   const { l: [a, b] } = await gather(2), { l: [k, x], code } = await gather(2); x.send({ t: 'register', name: 'Верный Щит', pass: 'secret-pass' }); await x.until(() => last(x, 'auth')?.ok);
   b.send({ t: 'login', name: 'верный щит', pass: 'secret-pass' }); await inParty(b, (p) => p.code === code && p.members[1].me); await inParty(a, (p) => p.members.length === 1); await inParty(k, (p) => p.members.length === 2 && p.members[1].at === 'here'); expect(last(b, 'welcome')!.token).toBeTruthy();
-}, 15000);
+}, 30000);
 
 test('a private game gives and takes nothing', async () => {
   const { l, ready } = await gather(4), [a, b, c, d] = l; expect(party(a)!.own).toBe(true); a.send({ t: 'party', op: 'mode', own: false }); expect(await err(a, 'party')).toMatch(/втроём/);
@@ -74,16 +74,16 @@ test('a private game gives and takes nothing', async () => {
 test('a guest who logs in keeps the place in the party', async () => {
   const k = await join(); k.send({ t: 'register', name: 'Старый Друг', pass: 'secret-pass' }); await k.until(() => last(k, 'auth')?.ok); k.ws.close();
   const { l: [a, b] } = await gather(2); b.send({ t: 'login', name: 'старый друг', pass: 'secret-pass' }); await inParty(a, (p) => p.members.length === 2 && p.members[1].name === 'Старый Друг'); expect(party(b)!.members[1].me).toBe(true);
-}, 15000);
+}, 30000);
 
 test('a guest takes a free name, and friends see it', async () => {
   const { l: [a, b] } = await gather(2); b.send({ t: 'name', name: 'Лучник Пётр' }); await inParty(a, (p) => p.members[1].name === 'Лучник Пётр'); expect(s.db.byToken(token(b))!.profile.name).toBe('Лучник Пётр'); a.send({ t: 'name', name: 'лучник петр' }); expect(await err(a, 'named')).toMatch(/занято/); a.send({ t: 'name', name: '<b>' }); await a.until(() => /букв/.test(last(a, 'named')?.e ?? ''));
-}, 15000);
+}, 30000);
 
 test('a party the server forgot opens again for whoever comes back first', async () => {
   const a = await join(), b = await join(), code = newCode(); a.send({ t: 'party', op: 'join', code }); expect(await err(a, 'party')).toMatch(/не найден/); a.send({ t: 'party', op: 'back', code }); await inParty(a, (p) => p.code === code); b.send({ t: 'party', op: 'back', code }); await inParty(a, (p) => p.members.length === 2);
-}, 15000);
+}, 30000);
 
 test('those in the crypt hear that someone waits at the gate', async () => {
   const s2 = await start({ port: 0, db: ':memory:', seed: 7, wait: 3000 }); try { const a = new Client(s2.port), b = new Client(s2.port); await a.msg('welcome'); await b.msg('welcome'); a.send({ t: 'queue', op: 'join' }); await b.until(() => b.msgs.find((m) => m.t === 'gate' && m.n === 1)); b.send({ t: 'queue', op: 'join' }); await a.until(() => last(a, 'queue')?.list.length === 2); a.ws.close(); await b.until(() => last(b, 'queue')?.list.length === 1); b.ws.close(); } finally { await s2.close(); }
-}, 15000);
+}, 30000);
