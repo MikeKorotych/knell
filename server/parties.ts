@@ -30,6 +30,8 @@ export class Parties {
 
   private open(code: string): Party { const p: Party = { code, seats: [], own: false, bots: true }; this.codes.set(code, p); return p; }
   private sit(c: Conn, p: Party) {
+    // whoever already stands at the gate steps back: the party goes down whole, and by the rules its screen shows
+    for (const s of p.seats) if (s.conn) this.halt(s.conn, `${c.user!.name} теперь в отряде: начните заново`);
     const u = c.user!, full = [1, 2].find((n) => p.seats.filter((s) => s.squad === n).length < SQUAD) ?? 1; p.seats.push({ user: u, conn: c, gone: 0, ready: false, squad: full }); this.users.set(u.id, p);
     if (p.seats.length > TEAM && !p.own) this.mode(p, true); this.state(p);
   }

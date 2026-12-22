@@ -62,7 +62,8 @@ async function main() {
       case 'kicked': net.stopped = true; fatal('Герой вошёл с другого места. Обнови страницу, чтобы вернуться сюда.'); return;
       case 'err': menu.note(m.e, true); return;
       case 'welcome': {
-        const again = !!born && born !== m.born, code = menu.party?.code; born = m.born; menu.onMsg(m); if (code) net.send({ t: 'party', op: 'back', code }); // a restarted server knows nothing of the party
+        const again = !!born && born !== m.born, code = menu.party?.code; born = m.born; menu.onMsg(m); // a restarted server knows nothing of the party. A token means another hero has come in, and he may have a party of his own
+        if (code && !m.token) net.send({ t: 'party', op: 'back', code });
         if (!booted) { booted = true; progress(1); crypt(); if (set.v.quality === 'auto') { stage.frame(1 / 60); const ms = engine.probe(); auto = ms < 13 ? 'high' : ms < 36 ? 'medium' : 'low'; quality(); console.info(`KNELL: кадр ${ms.toFixed(1)} мс, качество ${auto}`); } clearInterval(hush); boot.ready(() => void snd.start().then(() => snd.play('gate_enter'))); if (snd.awake) boot.enter(); paint(); handless(); invited(); }
         else if (game) setTimeout(() => { if (game && !loading && performance.now() - lastBin > 1500 && !result) { crypt(); menu.note(again ? 'Сервер перезапустился и прервал спуск. Всё, с чем ты спускался, осталось у тебя.' : menu.own ? 'Игра закончилась без тебя.' : 'Тебя не было слишком долго: спуск закончился без тебя.', true); } }, 1800);
         return;

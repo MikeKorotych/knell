@@ -45,7 +45,7 @@ test('a second hello cannot swap the hero under a running match', async () => {
 
 test('taking a name keeps what was earned while the password was being hashed', async () => {
   const c = new Client(s.port), w = await c.msg('welcome'), fold = 'Быстрый Гость'; c.send({ t: 'register', name: fold, pass: 'secret-pass' }); c.ws.close(); const d = new Client(s.port, w.token); await d.msg('welcome');
-  const me = [...s.lobby.conns].map((o) => o.user).find((u) => u?.name === w.p.name || u?.name === fold)!; me.profile.gold = 777; s.db.save(me); await new Promise((r) => setTimeout(r, 400));
+  const me = [...s.lobby.conns].map((o) => o.user).find((u) => u?.name === w.p.name || u?.name === fold)!; me.profile.gold = 777; s.db.save(me); await d.until(() => s.db.byToken(w.token)!.name === fold, 10000);
   const row = s.db.byToken(w.token)!; expect(row.profile.gold).toBe(777); expect(row.name).toBe(fold); expect(row.profile.guest).toBe(false); expect(me.profile.name).toBe(fold);
   expect(await s.db.claim(row.id, 'Другое Имя', 'other-pass')).toBe(false); d.ws.close();
 }, 15000);

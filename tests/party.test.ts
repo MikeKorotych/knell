@@ -49,6 +49,16 @@ test('someone lost at the gate calls the whole party back', async () => {
   const { l: [a, b], ready } = await gather(2); await ready(); a.send({ t: 'queue', op: 'join' }); await b.until(() => last(b, 'queue')?.list); b.ws.close(); const off = await a.until(() => a.msgs.find((m) => m.t === 'queue' && m.off)); expect(off.why).toMatch(/связь/); await nap(400); expect(last(a, 'match')).toBeUndefined();
 }, 15000);
 
+test('a friend who comes while the party stands at the gate calls it back', async () => {
+  const { l: [a, b, c], ready, code } = await gather(3); await ready(); a.send({ t: 'queue', op: 'join' }); await c.until(() => last(c, 'queue')?.list); const d = await join(); d.send({ t: 'party', op: 'join', code }); await inParty(a, (p) => p.members.length === 4 && p.own && p.members.every((m: Any) => !m.ready));
+  expect((await b.until(() => b.msgs.find((m) => m.t === 'queue' && m.off))).why).toMatch(/теперь в отряде/); await nap(400); for (const x of [a, b, c, d]) expect(last(x, 'match')).toBeUndefined();
+}, 15000);
+
+test('an account keeps its own party when a guest from another one logs into it', async () => {
+  const { l: [a, b] } = await gather(2), { l: [k, x], code } = await gather(2); x.send({ t: 'register', name: 'Верный Щит', pass: 'secret-pass' }); await x.until(() => last(x, 'auth')?.ok);
+  b.send({ t: 'login', name: 'верный щит', pass: 'secret-pass' }); await inParty(b, (p) => p.code === code && p.members[1].me); await inParty(a, (p) => p.members.length === 1); await inParty(k, (p) => p.members.length === 2 && p.members[1].at === 'here'); expect(last(b, 'welcome')!.token).toBeTruthy();
+}, 15000);
+
 test('a private game gives and takes nothing', async () => {
   const { l, ready } = await gather(4), [a, b, c, d] = l; expect(party(a)!.own).toBe(true); a.send({ t: 'party', op: 'mode', own: false }); expect(await err(a, 'party')).toMatch(/втроём/);
   for (const u of [...s.lobby.conns].map((o) => o.user!)) { u.profile.altar = { slot: 'weapon', rest: 0 }; u.profile.halls = { ...u.profile.halls, altar: 1 }; u.profile.stats.streak = 3; }
