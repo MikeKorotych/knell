@@ -103,3 +103,7 @@ npm run typecheck
 ```
 
 Режиссёр сцен есть только в `npm run dev`. Примеры: `/__dev?time=164`, `/__dev?to=portal`, `/__dev?spawn=knight,ghoul`, `/__dev?omen=blood` (пустое значение сбрасывает), `/__dev?seed=17`, `/__dev?rich=1`.
+
+## Лицензия
+
+Код распространяется по лицензии [MIT](LICENSE). На картины, звуки и музыку она не действует: их условия описаны в [ASSETS.md](ASSETS.md).
