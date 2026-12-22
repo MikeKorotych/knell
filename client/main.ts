@@ -79,7 +79,7 @@ async function main() {
   menu.onDescend = () => void snd.start(); menu.extra = (d) => { if (d === 'resume') resume(); else if (d === 'pause') menu.pause(); else if (d === 'msettings') menu.settings(true); else if (d === 'mhelp') menu.help(true); else if (d === 'giveup') { menu.close(); net.send({ t: 'leave' }); if (!result) crypt(); } else if (d === 'crypt' || d === 'again') { queueNext = d === 'again'; net.send({ t: 'leave' }); crypt(); } };
   menu.onClosed = () => { if (playing() && !input.enabled) { input.enabled = true; } };
   addEventListener('pointermove', (e) => stage.pointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1)); let drag = -1; canvas.addEventListener('pointerdown', (e) => { if (!game) drag = e.clientX; }); addEventListener('pointermove', (e) => { if (drag >= 0) { stage.turn += (e.clientX - drag) * 0.008; drag = e.clientX; } }); addEventListener('pointerup', () => { drag = -1; });
-  set.onChange = (k) => { if (k === 'quality') quality(); if (k === 'master' || k === 'sfx' || k === 'music') snd.volume(k, set.v[k]); }; document.addEventListener('visibilitychange', () => { if (snd.ctx) void (document.hidden ? snd.ctx.suspend() : snd.ctx.resume()); });
+  input.accel = set.v.accel; set.onChange = (k) => { if (k === 'quality') quality(); if (k === 'accel') input.accel = set.v.accel; if (k === 'master' || k === 'sfx' || k === 'music') snd.volume(k, set.v[k]); }; document.addEventListener('visibilitychange', () => { if (snd.ctx) void (document.hidden ? snd.ctx.suspend() : snd.ctx.resume()); });
   addEventListener('beforeunload', (e) => { if (playing()) e.preventDefault(); });
 
   // ---- one loop for everything
