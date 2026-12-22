@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KNELL — Погребальный звон</title>
+<meta name="description" content="Быстрые спуски в мрачное подземелье: добудь, выживи, уйди до последнего удара колокола.">
+<meta name="theme-color" content="#0a0807">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0807'/%3E%3Cpath d='M16 4v3M7 24c2-3 2-6 2-10a7 7 0 0 1 14 0c0 4 0 7 2 10zM13 27h6' fill='none' stroke='%23d8a24a' stroke-width='2.500' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="/assets/art/art-boot.webp">
+<style>html,body{margin:0;height:100%;background:#0a0807;overflow:hidden}</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="ui"></div>
+<div id="boot"><div class="pic"></div><div class="glow"></div><div class="fog"></div><div class="words"><h1>KNELL</h1><p class="sub">Погребальный звон</p><div class="load"><div class="bar"><i></i></div><p id="bootline"></p></div><button id="enter" disabled>Нажми, чтобы войти</button><p id="boottip"></p></div></div>
+<noscript>Игре нужен JavaScript.</noscript>
+<script type="module" src="/client/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,598 @@
+{
+ "coin": {
+  "f": [
+   "coin.mp3",
+   "coin_2.mp3",
+   "coin_3.mp3"
+  ],
+  "v": 1.2
+ },
+ "descend": {
+  "f": [
+   "descend.mp3",
+   "descend_2.mp3"
+  ],
+  "v": 0.95
+ },
+ "equip": {
+  "f": [
+   "equip.mp3"
+  ],
+  "v": 1.2
+ },
+ "gate_enter": {
+  "f": [
+   "gate_enter.mp3",
+   "gate_enter_2.mp3"
+  ],
+  "v": 1.05
+ },
+ "level": {
+  "f": [
+   "level.mp3",
+   "level_2.mp3"
+  ],
+  "v": 1.25
+ },
+ "lobby_air": {
+  "f": [
+   "lobby_air.mp3"
+  ],
+  "v": 0.7,
+  "loop": 1.5
+ },
+ "lose": {
+  "f": [
+   "lose.mp3",
+   "lose_2.mp3"
+  ],
+  "v": 1
+ },
+ "music_lobby": {
+  "f": [
+   "music_lobby.mp3"
+  ],
+  "v": 0.7,
+  "loop": 3
+ },
+ "pick": {
+  "f": [
+   "pick.mp3",
+   "pick_2.mp3",
+   "pick_3.mp3"
+  ],
+  "v": 1.2
+ },
+ "ui_bag": {
+  "f": [
+   "ui_bag.mp3",
+   "ui_bag_2.mp3"
+  ],
+  "v": 0.67
+ },
+ "ui_beat": {
+  "f": [
+   "ui_beat.mp3"
+  ],
+  "v": 0.9
+ },
+ "ui_build": {
+  "f": [
+   "ui_build.mp3",
+   "ui_build_2.mp3"
+  ],
+  "v": 0.85
+ },
+ "ui_buy": {
+  "f": [
+   "ui_buy.mp3",
+   "ui_buy_2.mp3"
+  ],
+  "v": 0.85
+ },
+ "ui_claim": {
+  "f": [
+   "ui_claim.mp3",
+   "ui_claim_2.mp3"
+  ],
+  "v": 1.1
+ },
+ "ui_click": {
+  "f": [
+   "ui_click.mp3",
+   "ui_click_2.mp3"
+  ],
+  "v": 0.6
+ },
+ "ui_close": {
+  "f": [
+   "ui_close.mp3",
+   "ui_close_2.mp3"
+  ],
+  "v": 0.58
+ },
+ "ui_error": {
+  "f": [
+   "ui_error.mp3",
+   "ui_error_2.mp3"
+  ],
+  "v": 0.75
+ },
+ "ui_forge": {
+  "f": [
+   "ui_forge.mp3",
+   "ui_forge_2.mp3"
+  ],
+  "v": 1.1
+ },
+ "ui_hover": {
+  "f": [
+   "ui_hover.mp3",
+   "ui_hover_2.mp3"
+  ],
+  "v": 0.32
+ },
+ "ui_join": {
+  "f": [
+   "ui_join.mp3",
+   "ui_join_2.mp3"
+  ],
+  "v": 0.8
+ },
+ "ui_loot": {
+  "f": [
+   "ui_loot.mp3",
+   "ui_loot_2.mp3",
+   "ui_loot_3.mp3"
+  ],
+  "v": 0.65
+ },
+ "ui_open": {
+  "f": [
+   "ui_open.mp3",
+   "ui_open_2.mp3"
+  ],
+  "v": 0.7
+ },
+ "ui_queue": {
+  "f": [
+   "ui_queue.mp3",
+   "ui_queue_2.mp3"
+  ],
+  "v": 0.8
+ },
+ "ui_sell": {
+  "f": [
+   "ui_sell.mp3",
+   "ui_sell_2.mp3"
+  ],
+  "v": 0.95
+ },
+ "ui_skill": {
+  "f": [
+   "ui_skill.mp3",
+   "ui_skill_2.mp3"
+  ],
+  "v": 1.2
+ },
+ "ui_tab": {
+  "f": [
+   "ui_tab.mp3",
+   "ui_tab_2.mp3",
+   "ui_tab_3.mp3"
+  ],
+  "v": 0.62
+ },
+ "ui_tick": {
+  "f": [
+   "ui_tick.mp3"
+  ],
+  "v": 0.45
+ },
+ "ui_xp": {
+  "f": [
+   "ui_xp.mp3"
+  ],
+  "v": 0.7
+ },
+ "win": {
+  "f": [
+   "win.mp3",
+   "win_2.mp3"
+  ],
+  "v": 1.2
+ },
+ "arrow_flesh": {
+  "f": [
+   "arrow_flesh.mp3",
+   "arrow_flesh_2.mp3"
+  ],
+  "v": 1.2
+ },
+ "arrow_hit": {
+  "f": [
+   "arrow_hit.mp3",
+   "arrow_hit_2.mp3",
+   "arrow_hit_3.mp3"
+  ],
+  "v": 1.15
+ },
+ "bash": {
+  "f": [
+   "bash.mp3",
+   "bash_2.mp3"
+  ],
+  "v": 1
+ },
+ "block": {
+  "f": [
+   "block.mp3",
+   "block_2.mp3",
+   "block_3.mp3"
+  ],
+  "v": 1.3
+ },
+ "bow_draw": {
+  "f": [
+   "bow_draw_2.mp3"
+  ],
+  "v": 0.6,
+  "top": 0.55
+ },
+ "bow_shot": {
+  "f": [
+   "bow_shot.mp3",
+   "bow_shot_2.mp3",
+   "bow_shot_3.mp3"
+  ],
+  "v": 1.15
+ },
+ "break": {
+  "f": [
+   "break.mp3",
+   "break_2.mp3"
+  ],
+  "v": 1.4
+ },
+ "clank": {
+  "f": [
+   "clank.mp3",
+   "clank_2.mp3",
+   "clank_3.mp3"
+  ],
+  "v": 1.05
+ },
+ "dash": {
+  "f": [
+   "dash.mp3",
+   "dash_2.mp3",
+   "dash_3.mp3"
+  ],
+  "v": 1.3,
+  "top": 0.11
+ },
+ "die_man": {
+  "f": [
+   "die_man.mp3",
+   "die_man_2.mp3"
+  ],
+  "v": 1.5
+ },
+ "die_mob": {
+  "f": [
+   "die_mob.mp3",
+   "die_mob_2.mp3",
+   "die_mob_3.mp3"
+  ],
+  "v": 1.5
+ },
+ "drink": {
+  "f": [
+   "drink.mp3",
+   "drink_2.mp3"
+  ],
+  "v": 1.4,
+  "top": 0.2
+ },
+ "ember_shot": {
+  "f": [
+   "ember_shot.mp3",
+   "ember_shot_2.mp3",
+   "ember_shot_3.mp3"
+  ],
+  "v": 1.3,
+  "top": 0.15
+ },
+ "explosion": {
+  "f": [
+   "explosion.mp3",
+   "explosion_2.mp3",
+   "explosion_3.mp3"
+  ],
+  "v": 1.35
+ },
+ "fire_hit": {
+  "f": [
+   "fire_hit.mp3",
+   "fire_hit_2.mp3",
+   "fire_hit_3.mp3"
+  ],
+  "v": 1.3
+ },
+ "fireball_shot": {
+  "f": [
+   "fireball_shot.mp3",
+   "fireball_shot_2.mp3"
+  ],
+  "v": 1.25
+ },
+ "frost_hit": {
+  "f": [
+   "frost_hit.mp3"
+  ],
+  "v": 1.3
+ },
+ "frost_shot": {
+  "f": [
+   "frost_shot.mp3",
+   "frost_shot_2.mp3"
+  ],
+  "v": 1.35
+ },
+ "growl_butcher": {
+  "f": [
+   "growl_butcher.mp3",
+   "growl_butcher_2.mp3",
+   "growl_butcher_3.mp3"
+  ],
+  "v": 1.35
+ },
+ "growl_cultist": {
+  "f": [
+   "growl_cultist.mp3",
+   "growl_cultist_2.mp3",
+   "growl_cultist_3.mp3"
+  ],
+  "v": 1.4
+ },
+ "growl_ghoul": {
+  "f": [
+   "growl_ghoul.mp3",
+   "growl_ghoul_2.mp3",
+   "growl_ghoul_3.mp3"
+  ],
+  "v": 1.5
+ },
+ "growl_knight": {
+  "f": [
+   "growl_knight.mp3",
+   "growl_knight_2.mp3",
+   "growl_knight_3.mp3"
+  ],
+  "v": 1.5
+ },
+ "growl_skeleton": {
+  "f": [
+   "growl_skeleton.mp3",
+   "growl_skeleton_2.mp3",
+   "growl_skeleton_3.mp3"
+  ],
+  "v": 1.1
+ },
+ "grunt": {
+  "f": [
+   "grunt.mp3",
+   "grunt_2.mp3",
+   "grunt_3.mp3"
+  ],
+  "v": 1.4
+ },
+ "hex_hit": {
+  "f": [
+   "hex_hit.mp3"
+  ],
+  "v": 1.35
+ },
+ "hex_shot": {
+  "f": [
+   "hex_shot.mp3",
+   "hex_shot_2.mp3",
+   "hex_shot_3.mp3"
+  ],
+  "v": 1.5
+ },
+ "hit_armor": {
+  "f": [
+   "hit_armor.mp3",
+   "hit_armor_2.mp3",
+   "hit_armor_3.mp3"
+  ],
+  "v": 1.05
+ },
+ "hit_bone": {
+  "f": [
+   "hit_bone.mp3",
+   "hit_bone_2.mp3",
+   "hit_bone_3.mp3"
+  ],
+  "v": 1.15
+ },
+ "hit_crit": {
+  "f": [
+   "hit_crit.mp3",
+   "hit_crit_2.mp3",
+   "hit_crit_3.mp3"
+  ],
+  "v": 1.1
+ },
+ "hit_flesh": {
+  "f": [
+   "hit_flesh.mp3",
+   "hit_flesh_2.mp3",
+   "hit_flesh_3.mp3",
+   "hit_flesh_4.mp3"
+  ],
+  "v": 1.15
+ },
+ "hurt": {
+  "f": [
+   "hurt.mp3",
+   "hurt_2.mp3"
+  ],
+  "v": 1
+ },
+ "jump": {
+  "f": [
+   "jump.mp3",
+   "jump_2.mp3"
+  ],
+  "v": 1.1,
+  "top": 0.06
+ },
+ "knife": {
+  "f": [
+   "knife.mp3",
+   "knife_2.mp3"
+  ],
+  "v": 1.2,
+  "top": 0.08
+ },
+ "land": {
+  "f": [
+   "land.mp3",
+   "land_2.mp3"
+  ],
+  "v": 0.95
+ },
+ "parry": {
+  "f": [
+   "parry.mp3",
+   "parry_2.mp3"
+  ],
+  "v": 1.2
+ },
+ "rage": {
+  "f": [
+   "rage.mp3"
+  ],
+  "v": 1.5
+ },
+ "roar": {
+  "f": [
+   "roar.mp3"
+  ],
+  "v": 1.5
+ },
+ "shield_throw": {
+  "f": [
+   "shield_throw.mp3"
+  ],
+  "v": 1.3,
+  "top": 0.2
+ },
+ "slam": {
+  "f": [
+   "slam.mp3",
+   "slam_2.mp3",
+   "slam_3.mp3"
+  ],
+  "v": 1.1
+ },
+ "snap": {
+  "f": [
+   "snap.mp3",
+   "snap_2.mp3"
+  ],
+  "v": 1.1
+ },
+ "spikes": {
+  "f": [
+   "spikes.mp3",
+   "spikes_2.mp3"
+  ],
+  "v": 1.05,
+  "top": 0.42
+ },
+ "step": {
+  "f": [
+   "step.mp3",
+   "step_2.mp3",
+   "step_4.mp3"
+  ],
+  "v": 0.75
+ },
+ "step_big": {
+  "f": [
+   "step_big_2.mp3"
+  ],
+  "v": 0.75
+ },
+ "step_metal": {
+  "f": [
+   "step_metal.mp3",
+   "step_metal_2.mp3",
+   "step_metal_3.mp3"
+  ],
+  "v": 1
+ },
+ "step_water": {
+  "f": [
+   "step_water_2.mp3",
+   "step_water_3.mp3"
+  ],
+  "v": 1.15
+ },
+ "step_wet": {
+  "f": [
+   "step_wet.mp3",
+   "step_wet_2.mp3"
+  ],
+  "v": 0.95
+ },
+ "stone_step": {
+  "f": [
+   "stone_step_2.mp3"
+  ],
+  "v": 0.95
+ },
+ "swing_dagger": {
+  "f": [
+   "swing_dagger.mp3",
+   "swing_dagger_2.mp3"
+  ],
+  "v": 1.2,
+  "top": 0.05
+ },
+ "swing_heavy": {
+  "f": [
+   "swing_heavy.mp3",
+   "swing_heavy_2.mp3",
+   "swing_heavy_3.mp3"
+  ],
+  "v": 1.3,
+  "top": 0.18
+ },
+ "swing_light": {
+  "f": [
+   "swing_light.mp3",
+   "swing_light_2.mp3"
+  ],
+  "v": 1.3,
+  "top": 0.09
+ },
+ "urn_break": {
+  "f": [
+   "urn_break.mp3",
+   "urn_break_2.mp3"
+  ],
+  "v": 1.2
+ },
+ "wood_break": {
+  "f": [
+   "wood_break.mp3",
+   "wood_break_2.mp3",
+   "wood_break_3.mp3"
+  ],
+  "v": 1.3
+ }
+}
