@@ -1,22 +1,8 @@
 /** The real server over real sockets: guest, account, queue, match, inputs, leaving, reconnecting. */
 import { afterAll, beforeAll, expect, test } from 'vitest';
-import WebSocket from 'ws';
 import { start } from '../server/index';
-import { decodeSnap, encodeInputs, Snap } from '../sim/wire';
+import { Any, Client } from './client';
 
-type Any = Record<string, any>;
-class Client {
-  ws: WebSocket; msgs: Any[] = []; snaps: Snap[] = []; private wake: (() => void)[] = []; seq = 0;
-  constructor(port: number, token?: string) {
-    this.ws = new WebSocket(`ws://localhost:${port}/ws`); this.ws.binaryType = 'arraybuffer';
-    this.ws.on('open', () => this.send({ t: 'hello', token }));
-    this.ws.on('message', (d: ArrayBuffer, bin: boolean) => { if (bin) this.snaps.push(decodeSnap(d)); else this.msgs.push(JSON.parse(Buffer.from(d).toString('utf8')) as Any); for (const w of this.wake.splice(0)) w(); });
-  }
-  send(o: object) { this.ws.send(JSON.stringify(o)); }
-  async until<T>(f: () => T | undefined | false, ms = 4000): Promise<T> { const end = Date.now() + ms; for (;;) { const v = f(); if (v) return v; if (Date.now() > end) throw new Error('timeout; last messages: ' + JSON.stringify(this.msgs.slice(-3)).slice(0, 400)); await new Promise<void>((r) => { this.wake.push(r); setTimeout(r, 50); }); } }
-  msg(t: string) { return this.until(() => this.msgs.find((m) => m.t === t)); }
-  walk(n: number, mz = -1, b = 0, yaw = 0) { const rt = this.snaps[this.snaps.length - 1]?.time ?? 0; this.ws.send(encodeInputs(Array.from({ length: n }, () => ({ seq: ++this.seq, b, yaw, pitch: 0, mx: 0, mz, rt })))); }
-}
 let s: Awaited<ReturnType<typeof start>>;
 beforeAll(async () => { s = await start({ port: 0, db: ':memory:', seed: 7, wait: 60 }); });
 afterAll(async () => { await s.close(); });
@@ -29,7 +15,10 @@ test('a guest descends, moves, leaves and keeps the profile', async () => {
   const moved = await c.until(() => { const q = c.snaps[c.snaps.length - 1]; return q.ack >= 20 && q; }); expect(Math.hypot(moved.self!.x - x0, moved.self!.z - z0)).toBeGreaterThan(0.3);
   // a dropped connection comes back to the same body
   c.ws.close(); const d = new Client(s.port, w.token); const again = await d.msg('match'); expect(again.you).toBe(m.you); expect(again.seed).toBe(m.seed);
-  await d.until(() => d.snaps.length > 1); d.send({ t: 'leave' }); const res = await d.msg('result'); expect(res.r.out).toBe('left'); await d.until(() => d.msgs.filter((q) => q.t === 'profile').length > 0); d.ws.close();
+  const back = await d.until(() => d.snaps[1]);
+  // and obeys again, though the page counts its steps from one
+  for (let i = 0; i < 12; i++) { d.walk(2, -1, 0, i < 6 ? m.yaw + 3 : m.yaw + 4.5); await new Promise((r) => setTimeout(r, 33)); }
+  const on = await d.until(() => { const q = d.snaps[d.snaps.length - 1]; return q.ack >= 20 && q.ack <= 24 && q; }); expect(Math.hypot(on.self!.x - back.self!.x, on.self!.z - back.self!.z)).toBeGreaterThan(0.3); d.send({ t: 'leave' }); const res = await d.msg('result'); expect(res.r.out).toBe('left'); await d.until(() => d.msgs.filter((q) => q.t === 'profile').length > 0); d.ws.close();
 }, 15000);
 
 test('accounts, the shop and wrong passwords', async () => {
@@ -43,6 +32,7 @@ test('accounts, the shop and wrong passwords', async () => {
 test('a party shares a team, garbage does not hurt the server', async () => {
   const a = new Client(s.port), b = new Client(s.port); await a.msg('welcome'); await b.msg('welcome'); a.ws.send('{broken'); b.ws.send(new Uint8Array([2, 9, 1])); expect((await a.msg('err')).e).toBeTruthy();
   a.send({ t: 'party', op: 'create' }); const { code } = await a.msg('party'); b.send({ t: 'party', op: 'join', code: code.toLowerCase() }); await a.until(() => a.msgs.find((m) => m.t === 'party' && m.members?.length === 2));
+  b.send({ t: 'party', op: 'ready', v: true }); await a.until(() => a.msgs.find((m) => m.t === 'party' && m.members?.[1]?.ready));
   a.send({ t: 'queue', op: 'join' }); const [ma, mb] = await Promise.all([a.msg('match'), b.msg('match')]); const team = (m: Any) => m.roster.find((r: Any) => r.id === m.you).team; expect(team(ma)).toBe(team(mb)); expect(ma.you).not.toBe(mb.you);
   a.send({ t: 'leave' }); b.send({ t: 'leave' }); await a.msg('result'); await b.msg('result'); a.ws.close(); b.ws.close();
 }, 15000);
