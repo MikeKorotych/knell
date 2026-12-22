@@ -1,11 +1,11 @@
 /** The party beside the hero: who came, how they go down, and how to call a friend. */
-import { CLASSES, GRADES, GRADE_IDS, Grade } from '../shared/defs';
-import { CODE, Member, PARTY, TEAM } from '../shared/code';
+import { CLASSES, GRADES, GRADE_IDS } from '../shared/defs';
+import { CODE, Member, PARTY, PartyMsg, TEAM } from '../shared/code';
 import type { Profile } from '../shared/meta';
 import { face } from './screens';
 import { esc, plural } from './ui/dom';
 
-export interface PartyView { code: string; own: boolean; bots: number; grade: Grade; members: Member[] }
+export type PartyView = Omit<PartyMsg, 't'>;
 export interface Gate { n: number; until: number }
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 /** a name the server made up for a guest */
@@ -20,7 +20,7 @@ const count = (n: number) => `${n} ${plural(n, 'бот', 'бота', 'ботов
 function botBox(q: PartyView, lead: boolean): string {
   const free = PARTY - q.members.length; if (!free) return '<p>Все восемь мест заняты, ботов не будет.</p>'; if (!lead) return `<p>${q.bots ? `С вами ${count(q.bots)}. Сложность: ${GRADES[q.grade].name.toLowerCase()}.` : 'Без ботов.'}</p>`;
   const b = (d: string, v: string | number, t: string | number, on: boolean, say = '') => `<button data-do="${d}" data-v="${v}" class="${on ? 'on' : ''}" aria-pressed="${on}"${say}>${t}</button>`;
-  return `<div class="bots"><span>Боты</span><div class="modes" role="group" aria-label="Сколько ботов">${Array.from({ length: free + 1 }, (_, n) => b('bots', n, n, n === q.bots, ` aria-label="${n ? count(n) : 'Без ботов'}"`)).join('')}</div>${q.bots ? `<div class="modes" role="group" aria-label="Сложность ботов">${GRADE_IDS.map((g) => b('grade', g, GRADES[g].name, g === q.grade)).join('')}</div>` : ''}</div>`;
+  return `<div class="bots"><span>Боты</span><div class="modes" role="group" aria-label="Сколько ботов">${Array.from({ length: free + 1 }, (_, n) => b('bots', n, n, n === q.bots, ` aria-label="${n ? count(n) : 'Без ботов'}"`)).join('')}</div>${q.bots ? `<div class="modes" role="group" aria-label="Сложность ботов">${GRADE_IDS.map((g) => b('grade', g, GRADES[g].name, g === q.grade, ` data-tip="${GRADES[g].hint}"`)).join('')}</div>` : ''}</div>`;
 }
 
 export function partyBox(q: PartyView | null, p: Profile): string {

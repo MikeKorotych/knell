@@ -355,9 +355,9 @@ export const RULES = {
 } as const;
 /** how good the bots of a private game are. `skill` moves their reaction, aim and dodging, `level` their level, gear and talents; `ease`: newcomers still meet clumsier ones. `normal` is what the open descent has */
 export const GRADES = {
-  easy: { name: 'Слабые', skill: -0.3, level: -3, ease: true },
-  normal: { name: 'Обычные', skill: 0, level: 0, ease: true },
-  hard: { name: 'Сильные', skill: 0.3, level: 3, ease: false },
+  easy: { name: 'Слабые', hint: 'Медленнее реагируют, чаще промахиваются, уровень ниже.', skill: -0.3, level: -3, ease: true },
+  normal: { name: 'Обычные', hint: 'Как в общем спуске. В первых играх дают новичкам поблажку.', skill: 0, level: 0, ease: true },
+  hard: { name: 'Сильные', hint: 'Быстрее реагируют, точнее целятся, уровень выше. Без поблажек.', skill: 0.3, level: 3, ease: false },
 } as const;
 export type Grade = keyof typeof GRADES;
 export const GRADE_IDS = Object.keys(GRADES) as Grade[];
