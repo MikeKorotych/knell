@@ -8,7 +8,7 @@ import { WebSocketServer } from 'ws';
 import { Db } from './db';
 import { Lobby } from './lobby';
 
-const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.bin': 'application/octet-stream', '.woff2': 'font/woff2', '.woff': 'font/woff', '.png': 'image/png', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
+const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.bin': 'application/octet-stream', '.woff2': 'font/woff2', '.woff': 'font/woff', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 export interface Opts { port: number; host?: string; db: string; root?: string; handler?: (q: IncomingMessage, s: ServerResponse) => void; seed?: number; wait?: number; keep?: number }
 
 /** Behind a proxy the socket is the proxy's. KNELL_PROXY=1 trusts the last X-Forwarded-For entry; a header name trusts that header. */
