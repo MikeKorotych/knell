@@ -95,7 +95,7 @@
     "smite": { "sec": 2.4, "takes": 2, "v": 1.45, "text": "Giant holy hammer crushes the ground, thunderous impact at the very start with a deep bronze bell ring" },
     "slam": { "sec": 1.3, "takes": 3, "v": 1.1, "text": "Loud giant fist smashes a stone floor, deep earth-shaking impact at the very start, rubble scatters" },
     "hook_throw": { "sec": 0.9, "takes": 2, "top": 0.13, "v": 1.2, "text": "Loud iron hook on a chain hurled forward, chain links rattle fast through the air, close-mic, dry" },
-    "shield_throw": { "sec": 0.9, "takes": 2, "top": 0.2, "v": 1.3, "text": "Loud heavy metal shield thrown like a discus, spinning metallic whoosh, close-mic, dry" },
+    "shield_throw": { "sec": 0.9, "takes": 2, "v": 1.3, "text": "Loud heavy metal shield thrown like a discus, spinning metallic whoosh, close-mic, dry" },
     "grapple": { "sec": 0.9, "top": 0.1, "v": 1.2, "text": "Loud grappling rope shot out, zipping line and a sharp metal catch, close-mic, dry" },
     "rage": { "sec": 1.3, "takes": 2, "v": 1.5, "text": "Loud berserker war cry, one raw furious male roar, close-mic, dry" },
     "roar": { "sec": 1.8, "takes": 2, "v": 1.5, "text": "Loud monstrous beast roar, deep and furious, full power, one roar, close-mic, dry" },
@@ -107,7 +107,7 @@
     "veil": { "sec": 1, "takes": 2, "top": 0.3, "v": 1.35, "text": "Loud cloak of shadow wraps around a body, dark airy swoosh, close-mic, dry" },
     "flash": { "sec": 0.8, "takes": 2, "v": 1.4, "text": "Loud sudden burst of flame, gas ignites with a bright whoomph, one hard hit at the very start, close-mic, dry" },
     "wall_fire": { "sec": 1.4, "takes": 2, "v": 1, "text": "Loud wall of fire erupts from the ground, roaring flames, ignition at the very start" },
-    "meteor_fall": { "sec": 1.2, "takes": 2, "top": 1, "v": 1.15, "text": "Loud burning meteor falling closer and closer, roaring descending whistle that grows until the last moment, no impact" },
+    "meteor_fall": { "sec": 1.2, "takes": 2, "v": 1.15, "text": "Loud burning meteor falling closer and closer, roaring descending whistle that grows until the last moment, no impact" },
     "heal": { "sec": 1.4, "takes": 2, "v": 1.35, "text": "Loud warm healing magic, bright gentle chime with a soft breath of light, close-mic, dry" },
     "ward": { "sec": 1.4, "v": 1.4, "text": "Loud golden magic shield forms around a body, resonant glassy hum with a bronze ping, close-mic, dry" },
     "ward_hit": { "sec": 0.6, "takes": 2, "v": 1.25, "text": "Loud blow bounces off a magic barrier, glassy ringing knock, one hard hit at the very start, close-mic, dry" },
@@ -119,7 +119,7 @@
     "drone": { "sec": 20, "loop": 2, "v": 0.9, "text": "Steady deep ominous underground rumble drone, even level, dark ambience, no melody, no voices" },
     "whisper": { "sec": 12, "loop": 1, "v": 1.1, "text": "Many ghostly voices whispering over each other, unintelligible, constant, creepy, even level, close-mic" },
     "portal_loop": { "sec": 10, "loop": 1, "v": 1, "text": "Steady humming magical portal, swirling energy with a low pulsing resonance, even level, no music" },
-    "portal_open": { "sec": 2.8, "top": 0.86, "v": 1.3, "text": "Loud magic portal tears open, rising energy swells and bursts into a deep resonant boom" },
+    "portal_open": { "sec": 2.8, "v": 1.3, "text": "Loud magic portal tears open, rising energy swells and bursts into a deep resonant boom" },
     "shrine": { "sec": 3, "top": 0.65, "v": 1.35, "text": "Loud ancient shrine awakens, stone hum rises into a bright sacred chime" },
     "escape": { "sec": 3.5, "top": 0.74, "v": 1.3, "text": "Loud leap through a magic portal to safety, bright rushing whoosh with a relieved warm chord" },
     "death": { "sec": 3.5, "v": 1.15, "text": "Loud final heartbeat and a deep dark boom at the very start, sound sinks into muffled silence" },
@@ -158,7 +158,7 @@
     "wings": { "sec": 1.1, "takes": 2, "v": 1.4, "text": "Loud heavy leathery wings of a stone gargoyle flap twice, powerful whooshes, close-mic, dry" },
     "stone_crack": { "sec": 1.3, "takes": 2, "v": 1.2, "text": "Loud stone statue cracks and crumbles apart, sharp break at the very start, rubble falls" },
     "raise": { "sec": 2, "top": 0.58, "v": 1.4, "text": "Loud necromancer raises the dead, low chanting voice swells with dirt and bones stirring" },
-    "rise": { "sec": 1.1, "takes": 2, "top": 0.5, "v": 1.15, "text": "Loud skeleton claws its way out of the ground, dirt and bones scrape up, close-mic, dry" },
+    "rise": { "sec": 1.1, "takes": 2, "v": 1.15, "text": "Loud skeleton claws its way out of the ground, dirt and bones scrape up, close-mic, dry" },
     "hands": { "sec": 1.3, "top": 0.32, "v": 1.1, "text": "Loud dozens of dead hands burst out of the soil, scratching and groaning, close-mic, dry" },
     "chant": { "sec": 2.4, "takes": 2, "top": 1.38, "v": 1.4, "text": "Loud choir of undead nuns chants one ominous rising Latin-like phrase, swelling to a peak" },
     "ashstep": { "sec": 1.1, "top": 0.22, "v": 1.25, "text": "Loud body dissolves into burning ash and rushes away, fiery airy swoosh, close-mic, dry" },
@@ -167,9 +167,9 @@
     "knell_rise": { "sec": 3.2, "takes": 2, "top": 2.87, "v": 1, "text": "Loud reversed giant church bell, swelling louder and louder for three seconds, cut off at the peak" }
   },
   "music": {
-    "music_lobby": { "sec": 90, "loop": 3, "v": 0.7, "music": true, "text": "Instrumental dark ambient for the lobby of a medieval dungeon game. Slow, sparse, A minor, about 50 bpm. Low bowed strings, a distant wordless male choir hum, rare notes of an old harp, one far church bell every few bars. Sorrowful, sacred, intimate. No drums, no lyrics, no sudden changes, steady level from beginning to end so that the end can flow back into the beginning." },
-    "music_explore": { "sec": 80, "loop": 3, "v": 0.6, "music": true, "text": "Instrumental dark ambient music for exploring a deadly medieval dungeon. A minor, about 60 bpm, slow and tense. Low sustained cellos, distant frame drum, sparse detuned harp notes, faint bowed metal. Restrained and uneasy, no vocals, no lead melody, even intensity from first to last second, no intro, no ending, loops seamlessly" },
-    "music_combat": { "sec": 64, "loop": 2, "v": 0.7, "music": true, "text": "Instrumental dark fantasy battle music, A minor, 120 bpm. Pounding war drums and taiko, aggressive staccato low strings ostinato, growling low brass, clanging iron percussion. Fierce and driving from the very first beat, even intensity to the last second, no vocals, no intro, no ending, loops seamlessly" },
-    "music_final": { "sec": 72, "loop": 2, "v": 0.75, "music": true, "text": "Instrumental epic gothic boss battle music, A minor, 130 bpm. Thundering war drums, frantic low strings, huge pipe organ chords, tolling church bells, wordless dark choir. Desperate, relentless and apocalyptic from the very first beat to the last second, no lyrics, no intro, no ending, loops seamlessly" }
+    "music_lobby": { "sec": 90, "loop": 1.25, "v": 0.7, "music": true, "text": "Instrumental dark ambient for the lobby of a medieval dungeon game. Slow, sparse, A minor, about 50 bpm. Low bowed strings, a distant wordless male choir hum, rare notes of an old harp, one far church bell every few bars. Sorrowful, sacred, intimate. No drums, no lyrics, no sudden changes, steady level from beginning to end so that the end can flow back into the beginning." },
+    "music_explore": { "sec": 80, "loop": 2.59, "v": 1.3, "music": true, "text": "Instrumental dark ambient music for exploring a deadly medieval dungeon. A minor, about 60 bpm, slow and tense. Low sustained cellos, distant frame drum, sparse detuned harp notes, faint bowed metal. Restrained and uneasy, no vocals, no lead melody, even intensity from first to last second, no intro, no ending, loops seamlessly" },
+    "music_combat": { "sec": 64, "loop": 4, "v": 1.25, "music": true, "text": "Instrumental dark fantasy battle music, A minor, 120 bpm. Pounding war drums and taiko, aggressive staccato low strings ostinato, growling low brass, clanging iron percussion. Fierce and driving from the very first beat, even intensity to the last second, no vocals, no intro, no ending, loops seamlessly" },
+    "music_final": { "sec": 72, "loop": 1.81, "v": 1.45, "music": true, "text": "Instrumental epic gothic boss battle music, A minor, 130 bpm. Thundering war drums, frantic low strings, huge pipe organ chords, tolling church bells, wordless dark choir. Desperate, relentless and apocalyptic from the very first beat to the last second, no lyrics, no intro, no ending, loops seamlessly" }
   }
 }

@@ -67,13 +67,16 @@ export class Sound {
   listener(x: number, y: number, z: number, fx: number, fy: number, fz: number) { this.L = { x, y, z }; const c = this.ctx; if (!c) return; const l = c.listener; if (l.positionX) { const t = c.currentTime + 0.02; l.positionX.linearRampToValueAtTime(x, t); l.positionY.linearRampToValueAtTime(y, t); l.positionZ.linearRampToValueAtTime(z, t); l.forwardX.linearRampToValueAtTime(fx, t); l.forwardY.linearRampToValueAtTime(fy, t); l.forwardZ.linearRampToValueAtTime(fz, t); l.upY.value = 1; } else { (l as unknown as { setPosition(x: number, y: number, z: number): void }).setPosition(x, y, z); (l as unknown as { setOrientation(...n: number[]): void }).setOrientation(fx, fy, fz, 0, 1, 0); } }
   private panner(x: number, y: number, z: number, loud: boolean, d: number) { const p = this.ctx!.createPanner(); p.panningModel = d < 20 ? 'HRTF' : 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = loud ? 7 : 2.2; p.rolloffFactor = loud ? 0.8 : 1.25; p.maxDistance = 90; p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z; return p; }
 
+  /** the same sound twice at once only gets louder, and a pack that growls in one voice turns to noise: such repeats are dropped */
   play(name: string, o: PlayOpts = {}) {
     const c = this.ctx, l = this.bufs.get(name); if (!c || !l || c.state !== 'running') return; const pos = o.x !== undefined, d = pos ? Math.hypot(o.x! - this.L.x, (o.y ?? this.L.y) - this.L.y, o.z! - this.L.z) : 0, loud = LOUD.has(name); if (d > (loud ? 90 : 42) || (this.voices > 42 && d > 8)) return;
-    const n = c.currentTime, prev = this.last.get(name) ?? -1; if (n - prev < 0.022 && !o.delay) return; this.last.set(name, n);
+    const n = c.currentTime, prev = this.last.get(name) ?? -1; if (n - prev < (name.startsWith('growl_') ? 0.3 : 0.022) && !o.delay) return; this.last.set(name, n);
     const s = c.createBufferSource(); s.buffer = l[Math.floor(Math.random() * l.length)]; s.playbackRate.value = (o.r ?? 1) * (0.95 + Math.random() * 0.1); const g = c.createGain(); g.gain.value = (o.v ?? 1) * (this.taken.get(name) ?? 1); const f = c.createBiquadFilter(); f.type = 'lowpass'; const occ = pos && d > 1.5 && this.occluded(o.x!, (o.y ?? 0) + 0.6, o.z!); f.frequency.value = occ ? 750 : clamp(20000 / (1 + d * 0.06), 2600, 20000); if (occ) g.gain.value *= 0.62;
     s.connect(f); f.connect(g); if (pos && d > 0.6) { const p = this.panner(o.x!, o.y ?? this.L.y, o.z!, loud, d); g.connect(p); p.connect(this.sfx); } else g.connect(this.sfx); const w = c.createGain(); w.gain.value = this.hall * (pos ? clamp(0.35 + d * 0.035, 0.35, 1) / (1 + d * 0.05) : 0.4) * (loud ? 1.6 : 1); g.connect(w); w.connect(this.rev);
     this.voices++; s.onended = () => { this.voices--; g.disconnect(); w.disconnect(); }; s.start(n + (o.delay ?? 0));
   }
+  /** seconds the sound lasts, 0 while it is not made yet */
+  len(name: string) { return this.bufs.get(name)?.[0].duration ?? 0; }
   /** a standing sound: call every frame with the volume it should have now */
   hum(key: string, name: string, v: number, at?: { x: number; y: number; z: number }, bus?: GainNode) {
     const c = this.ctx, l = this.bufs.get(name); if (!c || !l) return; let o = this.loops.get(key);

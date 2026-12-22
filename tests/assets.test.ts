@@ -43,5 +43,10 @@ describe('sounds', () => {
     const s = new Sound(), q = s as unknown as { ctx: unknown; bufs: Map<string, AudioBuffer[]>; loops: Map<string, { src: { buffer: AudioBuffer }; want: number }>; score: () => void }; q.ctx = c; q.score = () => {}; const made = buf(1, 100, 48000), recorded = buf(1, 200, 48000); const run = (n: number) => { for (let i = 0; i < n; i++) { s.hum('boot', 'lobby_air', 0.5); s.update(0.05); } };
     q.bufs.set('lobby_air', [made]); run(40); expect(live.size).toBe(1); q.bufs.set('lobby_air', [recorded]); run(2); expect(live.size).toBe(2); run(100); expect(live.size).toBe(1); expect(q.loops.size).toBe(1); expect(q.loops.get('boot')!.src.buffer).toBe(recorded);
   });
+  it('a pack does not growl over itself, blows sound every time', () => {
+    let n = 0; const node = () => ({ gain: { value: 0 }, frequency: { value: 0 }, connect() {}, disconnect() {} }), c = { state: 'running', currentTime: 1, createGain: node, createBiquadFilter: node, createBufferSource: () => ({ buffer: null, playbackRate: { value: 1 }, connect() {}, start() { n++; } }) };
+    const s = new Sound(), q = s as unknown as { ctx: unknown; sfx: unknown; rev: unknown; bufs: Map<string, AudioBuffer[]> }; q.ctx = c; q.sfx = node(); q.rev = node(); for (const k of ['growl_ghoul', 'growl_skeleton', 'hit_flesh']) q.bufs.set(k, [buf(1, 48000, 48000)]);
+    const five = (k: string) => { n = 0; for (let i = 0; i < 5; i++) { c.currentTime += 0.1; s.play(k); } return n; }; expect(five('growl_ghoul')).toBe(2); expect(five('hit_flesh')).toBe(5); n = 0; s.play('growl_skeleton'); s.play('growl_ghoul'); expect(n).toBe(2); expect(s.len('hit_flesh')).toBe(1); expect(s.len('nothing')).toBe(0);
+  });
   it('silence stays silence, and an empty take is refused', () => { const b = buf(2, 4800, 48000); expect(mute(b)).toBe(true); b.getChannelData(1)[7] = -0.002; expect(mute(b)).toBe(true); b.getChannelData(1)[9] = -0.1; expect(mute(b)).toBe(false); const o = tidy(ctx, buf(1, 4800, 48000), 0); expect(o.length).toBeGreaterThan(0); expect(Math.max(...o.getChannelData(0))).toBe(0); });
 });

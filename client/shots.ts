@@ -100,7 +100,7 @@ export class Shots {
   zone(z: Omit<Zone, 'own' | 'snd'>) {
     const o: Zone = { ...z, own: z.team === this.team, snd: false }; this.zones.set(z.id, o);
     if (z.kind === 'trap') { o.mesh = new THREE.Mesh(trap(), this.mat); o.mesh.position.set(z.x, z.y + 0.02, z.z); o.mesh.rotation.y = z.yaw || z.id; o.mesh.userData.shadow = true; this.e.scene.add(o.mesh); this.snd.play('trap_set', { x: z.x, y: z.y, z: z.z, v: 0.6 }); }
-    if (z.kind === 'firewall') this.snd.play('wall_fire', { x: z.x, y: z.y, z: z.z }); if (z.kind === 'meteor' && z.r > 4) this.snd.play('meteor_fall', { x: z.x, y: z.y + 4, z: z.z }); if (z.kind === 'rain') this.snd.play('arrows_rain', { x: z.x, y: z.y + 3, z: z.z }); if (z.kind === 'erupt') this.snd.play('hex_charge', { x: z.x, y: z.y, z: z.z, v: 0.7 }); if (z.kind === 'frostnova') this.snd.play('frost_shot', { x: z.x, y: z.y, z: z.z, v: 0.7 });
+    if (z.kind === 'firewall') this.snd.play('wall_fire', { x: z.x, y: z.y, z: z.z }); if (z.kind === 'meteor' && z.r > 4) this.snd.play('meteor_fall', { x: z.x, y: z.y + 4, z: z.z }); if (z.kind === 'rain') for (let t = 0; t < 3; t += Math.max(1, this.snd.len('arrows_rain') - 0.3)) this.snd.play('arrows_rain', { x: z.x, y: z.y + 3, z: z.z, delay: t }); if (z.kind === 'erupt') this.snd.play('hex_charge', { x: z.x, y: z.y, z: z.z, v: 0.7 }); if (z.kind === 'frostnova') this.snd.play('frost_shot', { x: z.x, y: z.y, z: z.z, v: 0.7 });
   }
   private at0 = { x: 0, y: 0, z: 0 };
   unzone(id: number) { const z = this.zones.get(id); if (!z) return; this.foeEnd(z); if (z.kind === 'inferno') this.snd.hum('inf' + (z.id % 3), 'fire_loop', 0); if (z.mesh) this.e.scene.remove(z.mesh); this.zones.delete(id); }
