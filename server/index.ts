@@ -9,7 +9,10 @@ import { Db } from './db';
 import { Lobby } from './lobby';
 
 const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.bin': 'application/octet-stream', '.woff2': 'font/woff2', '.woff': 'font/woff', '.png': 'image/png', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
-export interface Opts { port: number; host?: string; db: string; root?: string; handler?: (q: IncomingMessage, s: ServerResponse) => void; seed?: number; wait?: number }
+export interface Opts { port: number; host?: string; db: string; root?: string; handler?: (q: IncomingMessage, s: ServerResponse) => void; seed?: number; wait?: number; keep?: number }
+
+/** Behind a proxy the socket is the proxy's. KNELL_PROXY=1 trusts the last X-Forwarded-For entry; a header name trusts that header. */
+function address(q: IncomingMessage) { const via = process.env.KNELL_PROXY, h = via && q.headers[via === '1' ? 'x-forwarded-for' : via.toLowerCase()]; return (h ? String(h).split(',').pop()!.trim() : '') || (q.socket.remoteAddress ?? ''); }
 
 const PACK = new Set(['.html', '.js', '.css', '.json', '.bin', '.svg']), packed = new Map<string, Promise<Buffer>>(), squeeze = promisify(gzip);
 /** one file with an ETag, so a returning player downloads nothing, and gzip (packed once, kept in memory) for a first visit */
@@ -22,7 +25,7 @@ function serveFile(q: IncomingMessage, s: ServerResponse, f: string) {
 }
 
 export function start(o: Opts): Promise<{ port: number; lobby: Lobby; db: Db; close(): Promise<void> }> {
-  const db = new Db(o.db), lobby = new Lobby(db, { seed: o.seed, wait: o.wait }), root = o.root ? resolve(o.root) : '';
+  const db = new Db(o.db), lobby = new Lobby(db, { seed: o.seed, wait: o.wait, keep: o.keep }), root = o.root ? resolve(o.root) : '';
   const http = createServer((q, s) => {
     let path = '/'; try { path = decodeURIComponent((q.url ?? '/').split('?')[0]); } catch { s.statusCode = 400; s.end(); return; } if (path === '/health') { s.setHeader('content-type', 'application/json'); s.end(JSON.stringify({ ok: true, online: lobby.conns.size, matches: lobby.rooms.size, tick: +lobby.load.toFixed(2) })); return; }
     if (o.handler) { o.handler(q, s); return; } if (!root) { s.statusCode = 404; s.end(); return; }
@@ -30,7 +33,7 @@ export function start(o: Opts): Promise<{ port: number; lobby: Lobby; db: Db; cl
     s.setHeader('content-type', MIME[extname(f)] ?? 'application/octet-stream'); s.setHeader('x-content-type-options', 'nosniff'); s.setHeader('cache-control', f.includes(`${sep}build${sep}`) ? 'public, max-age=31536000, immutable' : 'no-cache'); serveFile(q, s, f);
   });
   const wss = new WebSocketServer({ noServer: true, maxPayload: 16384, perMessageDeflate: false });
-  http.on('upgrade', (q, sock, head) => { if ((q.url ?? '').split('?')[0] !== '/ws') { sock.destroy(); return; } const from = q.headers.origin; let same = true; try { same = !from || new URL(from).host === q.headers.host; } catch { same = false; } if (!same) { sock.destroy(); return; } sock.on('error', () => sock.destroy()); wss.handleUpgrade(q, sock, head, (ws) => lobby.add(ws, process.env.KNELL_PROXY ? String(q.headers['x-forwarded-for'] ?? '').split(',').pop()!.trim() : q.socket.remoteAddress ?? '')); });
+  http.on('upgrade', (q, sock, head) => { if ((q.url ?? '').split('?')[0] !== '/ws') { sock.destroy(); return; } const from = q.headers.origin; let same = true; try { same = !from || new URL(from).host === q.headers.host; } catch { same = false; } if (!same) { sock.destroy(); return; } sock.on('error', () => sock.destroy()); wss.handleUpgrade(q, sock, head, (ws) => lobby.add(ws, address(q))); });
   const beat = setInterval(() => { for (const c of lobby.conns) { if (!c.alive) { c.ws.terminate(); continue; } c.alive = false; c.ws.ping(); } }, 15000);
   return new Promise((ok, no) => { http.once('error', no); http.listen(o.port, o.host, () => ok({ port: (http.address() as { port: number }).port, lobby, db, close: async () => { clearInterval(beat); lobby.close(); wss.close(); await new Promise<void>((r) => { http.close(() => r()); http.closeAllConnections(); }); db.close(); } })); });
 }

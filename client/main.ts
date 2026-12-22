@@ -20,6 +20,7 @@ import { loadModels } from './render/assets';
 import { Engine } from './render/engine';
 import { Settings } from './settings';
 import { Stage } from './stage';
+import { readCode } from '../shared/code';
 import { tierOf } from './things';
 import { $, el } from './ui/dom';
 import { initIcons } from './ui/itemicons';
@@ -41,11 +42,11 @@ async function main() {
   const input = new Input(canvas), hud = new Hud(ui, set), menu = new Menu(ui, snd, set), net = new Net(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`); const lost = el('lost', 'Связь потеряна. Возвращаемся…'); document.body.append(lost); const fall = new Descent();
   let game: Game | null = null, result: Msg | null = null, resultAt = 0, queueNext = false, loading = false, trip = 0; // trip: a newer journey cancels the one still behind the veil
 
-  const cast = () => { const p = menu.p; if (!p || !stage.on) return; const h = p.heroes[p.cls], mates = menu.party?.members.filter((m) => !m.me) ?? []; stage.cast([{ cls: p.cls, tier: tierOf(h.equip.weapon?.r ?? 0), id: 'me' }, ...mates.map((m) => ({ cls: m.cls, tier: 0, id: m.name }))]); stage.want = menu.tab === 'home' ? 0.1 : menu.tab === 'stash' ? 0.66 : 1.15; stage.zoom = menu.tab === 'stash' ? 0.4 : 0; };
+  const cast = () => { const p = menu.p; if (!p || !stage.on) return; const h = p.heroes[p.cls], mates = menu.party?.members.filter((m) => !m.me) ?? []; stage.cast([{ cls: p.cls, tier: tierOf(h.equip.weapon?.r ?? 0), id: 'me' }, ...mates.map((m) => ({ cls: m.cls, tier: 0, id: String(m.id) }))]); stage.want = menu.tab === 'home' ? 0.1 : menu.tab === 'stash' ? 0.66 : 1.15; stage.zoom = menu.tab === 'stash' ? 0.4 : 0; };
   menu.onStage = cast; menu.onPose = (a) => stage.pose(a); menu.send = (o) => net.send(o); hud.onMove = (from, to) => { net.send({ t: 'move', from, to }); snd.play('pick', { v: 0.6 }); };
   const crypt = () => { trip++; loading = false; pend.length = 0; fall.hide(); if (game) { game.dispose(); game = null; } hud.hide(); input.enabled = false; input.unlock(); result = null; menu.close(); stage.enter(); menu.show(true); cast(); snd.mood = 'lobby'; snd.occluded = () => false; snd.hall = 0.42; snd.listener(0, 1.6, 0, 0, 0, -1); document.body.classList.remove('playing'); if (queueNext) { queueNext = false; net.send({ t: 'queue', op: 'join' }); } };
   const start = async (m: Msg) => {
-    const mine = ++trip; result = null; boot.skip(); fall.show(m, menu.p?.stats.runs ?? 0); snd.quiet(); snd.mood = 'off'; snd.play('descend'); await new Promise((r) => setTimeout(r, 420)); if (mine !== trip) return; game?.dispose(); stage.leave(); menu.close(); menu.show(false); game = new Game(engine, snd, hud, input, net, set, m); for (const [b, t] of pend) if (game) { if (b) game.onSnap(b); else game.onEvents(t!); } pend.length = 0; loading = false; document.body.classList.add('playing'); input.down.clear();
+    const mine = ++trip; result = null; menu.own = !!m.own; boot.skip(); fall.show(m, menu.p?.stats.runs ?? 0); snd.quiet(); snd.mood = 'off'; snd.play('descend'); await new Promise((r) => setTimeout(r, 420)); if (mine !== trip) return; game?.dispose(); stage.leave(); menu.close(); menu.show(false); game = new Game(engine, snd, hud, input, net, set, m); for (const [b, t] of pend) if (game) { if (b) game.onSnap(b); else game.onEvents(t!); } pend.length = 0; loading = false; document.body.classList.add('playing'); input.down.clear();
     // the hero obeys only when the dungeon can be seen
     fall.hide(2400, () => { if (mine !== trip || !playing()) return; input.enabled = true; input.look(); input.buttons(true); input.lock(); if (!set.v.seenHelp) { set.put('seenHelp', true); hints(); } });
   };
@@ -60,11 +61,20 @@ async function main() {
       case 'over': case 'aborted': if (m.t === 'aborted') { menu.note('Подземелье обрушилось. Снаряжение осталось у тебя.', true); crypt(); } return;
       case 'kicked': net.stopped = true; fatal('Герой вошёл с другого места. Обнови страницу, чтобы вернуться сюда.'); return;
       case 'err': menu.note(m.e, true); return;
-      case 'welcome': menu.onMsg(m); if (!booted) { booted = true; progress(1); crypt(); if (set.v.quality === 'auto') { stage.frame(1 / 60); const ms = engine.probe(); auto = ms < 13 ? 'high' : ms < 36 ? 'medium' : 'low'; quality(); console.info(`KNELL: кадр ${ms.toFixed(1)} мс, качество ${auto}`); } clearInterval(hush); boot.ready(() => void snd.start().then(() => snd.play('gate_enter'))); if (snd.awake) boot.enter(); paint(); } else if (game && !loading) { setTimeout(() => { if (game && !loading && performance.now() - lastBin > 1500 && !result) crypt(); }, 1800); } return;
+      case 'welcome': {
+        const again = !!born && born !== m.born, code = menu.party?.code; born = m.born; menu.onMsg(m); if (code) net.send({ t: 'party', op: 'back', code }); // a restarted server knows nothing of the party
+        if (!booted) { booted = true; progress(1); crypt(); if (set.v.quality === 'auto') { stage.frame(1 / 60); const ms = engine.probe(); auto = ms < 13 ? 'high' : ms < 36 ? 'medium' : 'low'; quality(); console.info(`KNELL: кадр ${ms.toFixed(1)} мс, качество ${auto}`); } clearInterval(hush); boot.ready(() => void snd.start().then(() => snd.play('gate_enter'))); if (snd.awake) boot.enter(); paint(); handless(); invited(); }
+        else if (game) setTimeout(() => { if (game && !loading && performance.now() - lastBin > 1500 && !result) { crypt(); menu.note(again ? 'Сервер перезапустился и прервал спуск. Всё, с чем ты спускался, осталось у тебя.' : menu.own ? 'Игра закончилась без тебя.' : 'Тебя не было слишком долго: спуск закончился без тебя.', true); } }, 1800);
+        return;
+      }
       default: menu.onMsg(m);
     }
   };
-  let booted = false, lastBin = 0; net.onBin = (b) => { lastBin = performance.now(); if (loading) pend.push([b, null]); else game?.onSnap(b); }; net.onState = (up) => { lost.classList.toggle('on', !up && booted && !net.stopped); }; net.connect(); setInterval(() => net.beat(), 2000); setTimeout(() => { if (!booted && !net.up) boot.progress(0.9, 'Сервер не отвечает. Пробуем ещё раз…'); }, 6000);
+  /** a friend's link: into the party at once, and out of the address, so a reload does not join twice */
+  const invited = () => { const q = new URLSearchParams(location.search).get('join'); if (q === null) return; history.replaceState(null, '', location.pathname); if (readCode(q)) menu.join(q); else menu.note('В ссылке нет кода отряда. Попроси новую.', true); };
+  /** links get opened on phones, and there is nothing to fight with there */
+  const handless = () => { if (matchMedia('(any-pointer: fine)').matches) return; const q = readCode(location.href.includes('join=') ? location.href : ''); menu.open(`<h2>Нужны мышь и клавиатура</h2><p>На телефоне и планшете спуститься не выйдет. Открой ${q ? 'эту же ссылку' : 'игру'} на компьютере, в Chrome, Edge, Firefox или Safari.</p>${q ? `<p>Код отряда: <b>${q}</b></p>` : ''}<div class="row end"><button data-do="close">Осмотреться</button></div>`, 'small'); };
+  let booted = false, born = '', lastBin = 0; net.onBin = (b) => { lastBin = performance.now(); if (loading) pend.push([b, null]); else game?.onSnap(b); }; net.onState = (up) => { lost.classList.toggle('on', !up && booted && !net.stopped); }; net.connect(); setInterval(() => net.beat(), 2000); setTimeout(() => { if (!booted && !net.up) boot.progress(0.9, 'Сервер не отвечает. Пробуем ещё раз…'); }, 6000);
   /** the other pictures come once the lobby stands */
   const paint = () => { for (const n of ['art-stairs', 'art-bridge', 'art-nave', 'art-dawn', 'art-fall', 'hall-market', 'hall-smithy', 'hall-vault', 'hall-altar', 'hall-library', 'hall-cellar']) new Image().src = `${ART}${n}.webp`; };
   /** the crypt is never quite silent */
