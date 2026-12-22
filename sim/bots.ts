@@ -1,5 +1,5 @@
 /** Bots fill empty places. They press the same buttons as people do, with human reaction times and shaky hands. */
-import { A, BTN, CLASSES, CLASS_IDS, ClassId, Equip, Item, ITEMS, KIT_LEVEL, Kit, M, MATK, MONSTERS, RULES, gloomRadius } from '../shared/defs';
+import { A, BTN, CLASSES, CLASS_IDS, ClassId, Equip, GRADES, Item, ITEMS, KIT_LEVEL, Kit, M, MATK, MONSTERS, RULES, gloomRadius } from '../shared/defs';
 import { itemValue } from '../shared/derive';
 import { CENTER, K } from '../shared/dungeon';
 import { Rng, clamp, hash2, hyp, wrapAngle, yawTo } from '../shared/math';
@@ -10,13 +10,13 @@ import { armOf, makeGear, simple } from './loot';
 import { Join, Match, Mob, Player, Unit, isBoss } from './match';
 
 const NAMES = ['Горислав', 'Мрак', 'Веленя', 'Костыль', 'Хмурая', 'Сивый', 'Нежата', 'Плакальщик', 'Ворожея', 'Рогнеда', 'Лютобор', 'Кривда', 'Пепел', 'Дрёма', 'Зимник', 'Полуночница', 'Беглый', 'Чертополох', 'Осока', 'Кашель', 'Молчан', 'Свеча', 'Рябой', 'Гробарь', 'Тихоня', 'Клык', 'Немила', 'Старшой', 'Волчья Сыть', 'Последыш'];
-export function makeBot(rng: Rng, used: Set<string>, team: number, avg: number, cls?: ClassId): Join {
-  let name = rng.pick(NAMES); for (let i = 0; i < 30 && used.has(name); i++) name = rng.pick(NAMES); used.add(name); const c = cls ?? rng.pick(CLASS_IDS), level = clamp(Math.round(avg + rng.range(-3, 3)), 1, 25);
+export function makeBot(rng: Rng, used: Set<string>, team: number, avg: number, cls?: ClassId, grade: { skill: number; level: number } = GRADES.normal): Join {
+  let name = rng.pick(NAMES); for (let i = 0; i < 30 && used.has(name); i++) name = rng.pick(NAMES); used.add(name); const c = cls ?? rng.pick(CLASS_IDS), level = clamp(Math.round(avg + grade.level + rng.range(-3, 3)), 1, 25);
   const rar = () => { const q = rng.next() + level * 0.022; return q > 1.28 ? 3 : q > 0.98 ? 2 : q > 0.55 ? 1 : 0; }; const equip: Equip = { weapon: { ...makeGear(rng, armOf(rng, CLASSES[c].weapon), rar()) } }; if (equip.weapon!.r === 0) equip.weapon!.free = 1;
   const heavy = c === 'warden' || c === 'reaver'; if (rng.chance(0.6)) equip.chest = makeGear(rng, heavy ? 'chest_h' : 'chest_l', rar()); if (rng.chance(0.5)) equip.helm = makeGear(rng, heavy ? 'helm_h' : 'helm_l', rar()); if (rng.chance(0.5)) equip.boots = makeGear(rng, heavy ? 'boots_h' : 'boots_l', rar()); if (rng.chance(0.3)) equip.ring = makeGear(rng, 'ring', Math.max(1, rar()));
   const skills: Record<string, number> = {}; const br = rng.int(0, 2); let pts = level - 1; for (const n of TREES[c].nodes.filter((q) => q.branch === br)) { const k = Math.min(n.max, pts); if (k > 0) skills[n.id] = k; pts -= k; }
   const kit = KIT_LEVEL.map((n) => (level >= n && rng.chance(0.45) ? 1 : 0)) as Kit;
-  return { key: 'bot:' + name, name, cls: c, kit, level, equip, belt: [{ ...simple('p_hp', 2), free: 1 }, rng.chance(0.6) ? simple(rng.pick(['bomb', 'oil', 'p_rage'])) : null, rng.chance(0.4) ? simple('p_hp') : null], skills, team, bot: clamp(0.35 + rng.next() * 0.5 + level * 0.008, 0.2, 0.97) };
+  return { key: 'bot:' + name, name, cls: c, kit, level, equip, belt: [{ ...simple('p_hp', 2), free: 1 }, rng.chance(0.6) ? simple(rng.pick(['bomb', 'oil', 'p_rage'])) : null, rng.chance(0.4) ? simple('p_hp') : null], skills, team, bot: clamp(0.35 + grade.skill + rng.next() * 0.5 + level * 0.008, 0.12, 0.97) };
 }
 
 export class BotBrain {

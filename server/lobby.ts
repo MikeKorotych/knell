@@ -1,5 +1,5 @@
 import type { WebSocket } from 'ws';
-import { CLASSES, CLASS_IDS, Item, OMENS, OMEN_IDS, OmenId, RULES } from '../shared/defs';
+import { CLASSES, CLASS_IDS, GRADES, Item, OMENS, OMEN_IDS, OmenId, RULES } from '../shared/defs';
 import { Rng } from '../shared/math';
 import { BEASTS, loreOf } from '../shared/beasts';
 import { MetaAction, MetaKit, Profile, act, buyPrice, hall, outfit, newProfile, renew, settle, ShopItem } from '../shared/meta';
@@ -8,7 +8,7 @@ import { makeGear, newId, rollGear, simple } from '../sim/loot';
 import { Join, Match, Player, Result } from '../sim/match';
 import { decodeInputs } from '../sim/wire';
 import type { Db, User } from './db';
-import { Parties, Party } from './parties';
+import { Parties, Party, botsOf } from './parties';
 
 const rng = new Rng((Date.now() ^ (process.pid << 8)) >>> 0);
 const day = () => Math.floor(Date.now() / 86400000);
@@ -131,7 +131,8 @@ export class Lobby {
     for (const g of groups) { for (const c of g) { const u = c.user!, h = u.profile.heroes[u.profile.cls], cls = u.profile.cls; const { equip, belt } = outfit(h, cls, newId, hall(u.profile, 'cellar')), lore: Join['lore'] = {}; for (const { kind } of BEASTS) lore[kind] = loreOf(kind, u.profile.beasts?.[kind] ?? 0); const al = u.profile.altar, keep = !own && hall(u.profile, 'altar') && al?.slot && !al.rest ? al.slot : undefined;
         const j: Join = { lore, keep, key: String(u.id), name: u.name, cls, level: h.level, equip, belt, skills: { ...h.skills }, kit: h.kit ?? [0, 0, 0], team }; const p = mt.join(j); room.members.set(u.id, { user: u, conn: c, pid: p.id, gone: 0 }); c.room = room; c.pid = p.id; c.gather = null; const s = this.parties.seat(u.id); if (s) { s.ready = false; met.add(this.parties.of(u.id)!); } used.add(u.name); sum += h.level; n++; runs = Math.max(runs, u.profile.stats.runs); enter.push([c, p]); } team++; }
     // newcomers meet clumsier opponents on their first descents
-    const ease = runs < 1 ? 0.3 : runs < 3 ? 0.18 : 0; if (!own || own.bots) for (let i = n; i < RULES.players; i++) { const b = makeBot(rng, used, team++, sum / n, CLASS_IDS[(i + Math.floor(rng.next() * 5)) % 5]); b.bot = Math.max(0.12, b.bot! - ease); mt.join(b); }
+    const grade = GRADES[own ? own.grade : 'normal'], ease = !grade.ease ? 0 : runs < 1 ? 0.3 : runs < 3 ? 0.18 : 0, upTo = own ? Math.min(RULES.players, n + botsOf(own)) : RULES.players;
+    for (let i = n; i < upTo; i++) { const b = makeBot(rng, used, team++, sum / n, CLASS_IDS[(i + Math.floor(rng.next() * 5)) % 5], grade); b.bot = Math.max(0.12, b.bot! - ease); mt.join(b); }
     this.stirred = true; for (const [c, p] of enter) this.enterMatch(c, room, p.id); for (const p of met) this.parties.state(p);
   }
   private enterMatch(c: Conn, r: Room, pid: number) { const p = r.match.players.get(pid)!; p.evs.length = 0; /* the page counts its steps from one again */ p.queue.length = 0; p.last = { ...p.last, seq: 0 }; p.dirty = true; c.send({ t: 'match', own: r.own, seed: r.match.seed, omen: r.match.omen, you: pid, time: r.match.time, roster: r.match.roster(), st: r.match.statics(), skills: p.j.skills, kit: p.j.kit ?? [0, 0, 0], level: p.j.level, yaw: p.s.yaw }); }

@@ -12,4 +12,5 @@ export const newCode = (rnd = Math.random) => Array.from({ length: CODE }, () =>
 export const TEAM = 3, PARTY = 8, SQUAD = 4;
 /** what the page knows of a member. `below`: still in the dungeon; `gone`: no connection, the place is kept for a while */
 export interface Member { id: number; name: string; cls: import('./defs').ClassId; level: number; me: boolean; lead: boolean; ready: boolean; squad: number; at: 'here' | 'below' | 'gone' }
-export interface PartyMsg { t: 'party'; code: string; own: boolean; bots: boolean; members: Member[] }
+/** `bots`: how many will really come to a private game, never more than there are free places; `grade`: how good they are */
+export interface PartyMsg { t: 'party'; code: string; own: boolean; bots: number; grade: import('./defs').Grade; members: Member[] }

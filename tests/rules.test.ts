@@ -1,6 +1,6 @@
 /** The rules that must never drift: the player step, the wire format, the profile between matches and a whole match. */
 import { expect, test } from 'vitest';
-import { A, BTN, CLASS_IDS, CLASSES, ClassId, ITEMS, SLOTS } from '../shared/defs';
+import { A, BTN, CLASS_IDS, CLASSES, ClassId, GRADES, ITEMS, SLOTS } from '../shared/defs';
 import { derive, itemValue, MAX_LEVEL, xpFor } from '../shared/derive';
 import { makeLevel } from '../shared/level';
 import { Rng } from '../shared/math';
@@ -25,6 +25,12 @@ test('the same inputs always lead to the same body, for every class', () => {
     const run = () => { const { D, p } = fresh(cls); for (const i of list) { stepPlayer(p, i, D, w, quiet); for (const k of PFIELDS) if (!Number.isFinite(p[k])) throw new Error(`${cls}: ${k} is ${p[k]}`); expect(w.kindAt(p.x, p.z)).not.toBe(0); } return PFIELDS.map((k) => p[k]); };
     expect(run()).toEqual(run());
   }
+});
+
+test('the grade of a bot moves its hands and its level, and the usual one changes nothing', () => {
+  const many = (g?: keyof typeof GRADES) => { const rng = new Rng(9); return Array.from({ length: 200 }, () => makeBot(rng, new Set(), 1, 10, undefined, g && GRADES[g])); }, avg = (l: number[]) => l.reduce((a, b) => a + b, 0) / l.length;
+  const plain = (l: ReturnType<typeof many>) => JSON.stringify(l, (k, v) => (k === 'id' ? 0 : v)); expect(plain(many('normal'))).toBe(plain(many())); const [e, n, h] = (['easy', 'normal', 'hard'] as const).map((g) => many(g)); for (const f of [(b: (typeof e)[0]) => b.bot!, (b: (typeof e)[0]) => b.level]) { expect(avg(e.map(f))).toBeLessThan(avg(n.map(f))); expect(avg(n.map(f))).toBeLessThan(avg(h.map(f))); }
+  for (const b of [...e, ...h, makeBot(new Rng(1), new Set(), 1, 1, undefined, GRADES.easy)]) { expect(b.bot).toBeGreaterThan(0); expect(b.bot).toBeLessThan(1); expect(b.level).toBeGreaterThanOrEqual(1); }
 });
 
 test('walking keeps to the class speed and a swing takes the time its table promises', () => {

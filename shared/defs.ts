@@ -353,6 +353,14 @@ export const RULES = {
   gloomStart: 95, portalsAt: 165, finalAt: 330, endAt: 405,
   portalSouls: 2, channel: 4.5, reviveTime: 4, huntAt: 110,
 } as const;
+/** how good the bots of a private game are. `skill` moves their reaction, aim and dodging, `level` their level, gear and talents; `ease`: newcomers still meet clumsier ones. `normal` is what the open descent has */
+export const GRADES = {
+  easy: { name: 'Слабые', skill: -0.3, level: -3, ease: true },
+  normal: { name: 'Обычные', skill: 0, level: 0, ease: true },
+  hard: { name: 'Сильные', skill: 0.3, level: 3, ease: false },
+} as const;
+export type Grade = keyof typeof GRADES;
+export const GRADE_IDS = Object.keys(GRADES) as Grade[];
 /** safe radius of the gloom around the arena at a given match time */
 export function gloomRadius(t: number): number {
   const pts: [number, number][] = [[0, 96], [RULES.gloomStart, 82], [RULES.portalsAt, 60], [250, 42], [RULES.finalAt, 24], [370, 12], [RULES.endAt - 6, 4], [RULES.endAt, 0]];
